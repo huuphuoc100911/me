@@ -1,10 +1,4 @@
 {
-  "crons": [
-    {
-      "path": "/api/notify",
-      "schedule": "15 10 * * *"
-    }
-  ],
   "headers": [
     {
       "source": "/images/love/thumbs/:file*",
