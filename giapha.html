@@ -80,26 +80,30 @@
     main { max-width: 1840px; margin: 0 auto; padding: 20px 16px; }
 
     /* ── NGÀY SẮP TỚI ────────────────────────────────────── */
-    .ngay { background: var(--mat); border: 1px solid var(--vien); border-radius: 14px; padding: 14px 16px; }
-    .ngay { box-shadow: 0 6px 24px rgba(30,91,64,0.08); border-top: 3px solid var(--vang); }
-    .ngay h2, .cay-dau h2 { font: 700 1.2rem/1.4 'Noto Serif', serif; color: #123c2a; }
-    .ngay .to-lich { flex: none; width: 52px; border-radius: 10px; overflow: hidden; border: 1px solid var(--vien); text-align: center; background: #fff; align-self: center; }
+    .cay-dau h2 { font: 700 1.2rem/1.4 'Noto Serif', serif; color: #123c2a; }
+    .ngay h2 { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 16px; font: 700 1.35rem/1.4 'Noto Serif', serif; color: #123c2a; text-align: center; text-wrap: balance; }
+    .ngay h2::before, .ngay h2::after { content: ''; flex: 1; max-width: 220px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--vang)); }
+    .ngay h2::after { transform: scaleX(-1); }
     .to-lich i { display: block; font-style: normal; font-size: 0.75rem; font-weight: 600; background: #8d3324; color: #fff; padding: 1px 0; }
     .to-lich b { display: block; font-size: 1.25rem; line-height: 1.5; }
+    .ngay ul { display: grid; gap: 12px; }
+    .ngay li { position: relative; overflow: hidden; list-style: none; display: flex; align-items: center; gap: 16px; padding: 16px; border: 1px solid var(--vien); border-radius: 18px; background: var(--mat); box-shadow: 0 4px 16px rgba(30,91,64,0.07); }
+    .ngay .to-lich { flex: none; align-self: center; width: 72px; border-radius: 14px; overflow: hidden; text-align: center; background: #fffdf7; color: #123c2a; box-shadow: 0 0 0 1px #e6d9bb, 0 5px 12px rgba(70,45,10,0.16); }
+    .ngay .to-lich i { padding: 4px 0; font-size: 0.8125rem; }
+    .ngay .to-lich b { font: 700 1.9rem/1.3 'Noto Serif', serif; }
+    .ngay .to-lich u { display: block; padding-bottom: 5px; font-size: 0.75rem; text-decoration: none; color: var(--chu2); }
     .ngay .n-giua { flex: 1; min-width: 0; }
-    .ngay li { list-style: none; display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--vien); }
-    .ngay h2 + ul li:first-child { border-top: 0; }
-    .ngay .n-ten { font-weight: 600; }
+    .ngay .n-ten { font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
     .ngay .n-phu { color: var(--chu2); font-size: 0.9rem; }
-    .ngay .n-con { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .ngay .n-con b { display: inline-block; color: var(--nhan); background: var(--nhat); border-radius: 99px; padding: 2px 10px; font-size: 0.9rem; }
-    #nutNhac { margin-top: 10px; }
-    .ngay summary { min-height: 44px; display: flex; align-items: center; color: var(--nhan); font-weight: 600; cursor: pointer; border-top: 1px solid var(--vien); }
-
-    @media (min-width: 900px) {
-      .ngay ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
-      .ngay h2 + ul li { border-top: 0; }
-    }
+    .ngay .n-con { display: inline-block; margin-top: 8px; padding: 3px 12px; border-radius: 99px; background: var(--nhat); color: var(--nhan); font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .ngay .gan { border-color: #1e5b40; background: linear-gradient(120deg, #1e5b40, #2f7d58); color: #fff; }
+    .ngay .gan .n-phu { color: #dcebe2; }
+    .ngay .gan .n-con { background: #f3cf7a; color: #4a3500; }
+    .ngay .gan > svg { position: absolute; right: -18px; bottom: -22px; width: 120px; height: 100px; color: #f3cf7a; opacity: 0.16; stroke: none; }
+    .ngay-nut { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+    #nutThemNgay[aria-expanded=true] svg { transform: rotate(180deg); }
+    @media (min-width: 900px) { .ngay ul { grid-template-columns: 1fr 1fr; gap: 16px; } }
+    @media (min-width: 1280px) { .ngay ul { grid-template-columns: repeat(4, 1fr); } }
 
     /* ── MỘT NGƯỜI / MỘT CẶP TRONG CÂY ───────────────────── */
     .cay-khung { margin-top: 24px; }
@@ -186,10 +190,6 @@
     /* ── CÂY TRÊN ĐIỆN THOẠI: kéo dọc, bấm để mở từng nhà ── */
     @media (max-width: 899px) {
       main { overflow-x: clip; }
-      .ngay li { flex-wrap: wrap; }
-      .ngay .n-con { flex: 1 0 100%; padding-left: 68px; text-align: left; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
-      .ngay li { column-gap: 12px; }
-      .ngay .n-con { padding-left: 64px; }
       .cuon { padding-top: 6px; }
       .goc { padding: 0 6px 6px; }
       .goc .nguoi { --co: 64px; width: 100%; padding: 10px; }
@@ -576,16 +576,16 @@ function nextLunar(day, month) {
 }
 const ngay = (d) => `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()}`;
 const kyName = (k) => k.name || fullName(T.get(k.personId));
+let hetNgay = false;
 function renderDates() {
   const l = [{ day: doc.chap.day, month: doc.chap.month, ten: 'Chạp họ' }, ...doc.kies.map((k) => ({ ...k, ten: 'Kỵ ' + kyName(k).replace(/^Cụ /, 'cụ ') }))]
     .map((k) => ({ ...k, l: nextLunar(k.day, k.month) })).filter((k) => k.l).sort((a, b) => a.l.days - b.l.days);
-  const dong = (k) => `<li><div class="to-lich" aria-hidden="true"><i>Th ${k.l.dt.getMonth() + 1}</i><b>${k.l.dt.getDate()}</b></div><div class="n-giua"><div class="n-ten">${esc(k.ten)}</div><div class="n-phu">${k.note ? esc(k.note) + ' · ' : ''}${k.l.day}/${k.month} âm lịch</div></div>
-    <div class="n-con"><b>${k.l.days === 0 ? 'Hôm nay' : k.l.days === 1 ? 'Ngày mai' : `Còn ${k.l.days} ngày`}</b><div class="n-phu">${['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][k.l.dt.getDay()]}, ${ngay(k.l.dt)}</div></div></li>`;
-  const n = manHep.matches ? 1 : 2, dangXemThem = $('ngay').querySelector('details')?.open;
+  const dong = (k, i) => `<li${i ? '' : ' class="gan"'}>${i ? '' : '<svg aria-hidden="true"><use href="#h-sen"/></svg>'}<div class="to-lich" aria-hidden="true"><i>Tháng ${k.l.dt.getMonth() + 1}</i><b>${k.l.dt.getDate()}</b><u>${k.l.dt.getDay() ? 'Thứ ' + (k.l.dt.getDay() + 1) : 'Chủ nhật'}</u></div>
+    <div class="n-giua"><div class="n-ten">${esc(k.ten)}</div><div class="n-phu">${k.l.day}/${k.month} âm lịch${k.note ? ' · ' + esc(k.note) : ''}</div><div class="n-phu">Dương lịch ${ngay(k.l.dt)}</div><span class="n-con">${k.l.days === 0 ? 'Hôm nay' : k.l.days === 1 ? 'Ngày mai' : `Còn ${k.l.days} ngày`}</span></div></li>`;
+  const n = manHep.matches ? 1 : 4;
   $('ngay').hidden = false;
-  ve($('ngay'), `<h2>Ngày kỵ, ngày chạp sắp tới</h2><ul>${l.slice(0, n).map(dong).join('')}</ul>
-    ${l.length > n ? `<details${dangXemThem ? ' open' : ''}><summary>Xem thêm ${l.length - n} ngày</summary><ul>${l.slice(n).map(dong).join('')}</ul></details>` : ''}
-    ${coNhac() ? `<button class="nut" type="button" id="nutNhac">${ICON.chuong}${dangNhac ? 'Đang nhắc trước ngày kỵ ✓' : 'Nhắc tôi trước ngày kỵ'}</button>` : ''}`);
+  ve($('ngay'), `<h2>Ngày kỵ, ngày chạp sắp tới</h2><ul>${l.slice(0, hetNgay ? l.length : n).map(dong).join('')}</ul>
+    <div class="ngay-nut">${l.length > n ? `<button class="nut" type="button" id="nutThemNgay" aria-expanded="${hetNgay}">${hetNgay ? 'Thu gọn' : `Xem thêm ${l.length - n} ngày`}${ICON.xuong}</button>` : ''}${coNhac() ? `<button class="nut" type="button" id="nutNhac">${ICON.chuong}${dangNhac ? 'Đang nhắc trước ngày kỵ ✓' : 'Nhắc tôi trước ngày kỵ'}</button>` : ''}</div>`);
 }
 
 /* ─────────────────── LƯU ─────────────────── */
@@ -1161,7 +1161,10 @@ async function doiNhac() {
     }
   } catch (e) { toast(/[À-ỹ]/.test(e.message) ? e.message : 'Máy này chưa bật được nhắc, thử lại sau nhé'); } finally { nut.disabled = false; renderDates(); }
 }
-$('ngay').addEventListener('click', (e) => { if (e.target.closest('#nutNhac')) doiNhac(); });
+$('ngay').addEventListener('click', (e) => {
+  if (e.target.closest('#nutNhac')) doiNhac();
+  else if (e.target.closest('#nutThemNgay')) { hetNgay = !hetNgay; renderDates(); }
+});
 // Mở lại trang: xem máy này còn đang bật nhắc không, và báo lại máy chủ phòng khi địa chỉ nhận đã đổi
 async function xemNhac() {
   if (!duocNhac || !version) return;
