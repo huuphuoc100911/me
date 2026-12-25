@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>Gia Phả — Họ Nguyễn Viết</title>
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/giapha/sen-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="/icons/giapha/sen-512.png">
@@ -30,7 +30,7 @@
       --nhan: #1e5b40; --tren: #ffffff; --nhat: #e3eee8; --day: #7ba08c;
       --vang: #c08a2b; --xoa: #b42318;
     }
-    html { -webkit-text-size-adjust: 100%; }
+    html { -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; }
     html:has(dialog[open]) { overflow: hidden; }
     body {
       min-height: 100vh; background: var(--nen); color: var(--chu);
@@ -39,7 +39,8 @@
     body.dang-sua { padding-bottom: 130px; background-color: #123c2a; }
     body.dang-sua main, body.dang-sua .cuoi { background: var(--nen); }
     button, input, select, textarea { font: inherit; color: inherit; }
-    button { cursor: pointer; }
+    button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .nut:active, .mo:active, .nguoi:active, .go:active { filter: brightness(0.95); }
     :focus-visible { outline: 3px solid var(--nhan); outline-offset: 2px; }
     [hidden] { display: none !important; }
     svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -92,6 +93,7 @@
     .ngay .n-phu { color: var(--chu2); font-size: 0.9rem; }
     .ngay .n-con { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .ngay .n-con b { display: inline-block; color: var(--nhan); background: var(--nhat); border-radius: 99px; padding: 2px 10px; font-size: 0.9rem; }
+    #nutNhac { margin-top: 10px; }
     .ngay summary { min-height: 44px; display: flex; align-items: center; color: var(--nhan); font-weight: 600; cursor: pointer; border-top: 1px solid var(--vien); }
 
     @media (min-width: 900px) {
@@ -449,6 +451,13 @@ async function api(path, opt) {
 
 /* ─────────────────── VẼ TRANG ─────────────────── */
 let sua = false;                 // chỉ hiện nút sửa khi bật
+const laIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const laAndroid = /Android/.test(navigator.userAgent);
+const trongApp = /FBAN|FBAV|FB_IAB|Messenger|Instagram|Zalo/i.test(navigator.userAgent);
+const daCai = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const duocNhac = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const coNhac = () => version && (duocNhac || laIOS || laAndroid);
+let dangNhac = false;
 const manHep = matchMedia('(max-width: 899px)');
 const mo = new Map();            // nhà nào người xem đã tự mở hoặc đóng
 // Máy tính mở sẵn hết; điện thoại đóng sẵn, bấm để mở
@@ -461,6 +470,7 @@ const ICON = {
   tim: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
   lich: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>',
   gio: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 2.5 5.8M4 12l-2-2M4 12l2.5-2M12 8v4l3 2"/></svg>',
+  chuong: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 21h4"/></svg>',
   dt: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>',
   chiaSe: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5l4-3.5 4 3.5M8 10H5v11h14V10h-3"/></svg>',
   cong: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
@@ -514,6 +524,26 @@ function thongTin(p) {
   const k = T.ky(p.id);
   return [p.birth && 'Sinh: ' + p.birth, p.death && 'Mất: ' + p.death, k && `Ngày kỵ: ${k.day}/${k.month} âm lịch`, p.note].filter(Boolean).join('\n');
 }
+// Sửa phần đang hiện cho khớp với bản mới thay vì vẽ lại từ đầu, để ảnh không bị chớp
+function vaDom(cu, moi) {
+  for (const { name } of [...cu.attributes]) if (!moi.hasAttribute(name)) cu.removeAttribute(name);
+  for (const { name, value } of moi.attributes) if (cu.getAttribute(name) !== value) cu.setAttribute(name, value);
+  const theoMa = new Map([...cu.children].filter((x) => x.dataset.li).map((x) => [x.dataset.li, x]));
+  let c = cu.firstChild;
+  for (const m of [...moi.childNodes]) {
+    const khop = m.dataset?.li ? theoMa.get(m.dataset.li) : c && c.nodeName === m.nodeName && !c.dataset?.li ? c : null;
+    if (!khop) { cu.insertBefore(m, c); continue; }
+    if (khop === c) c = c.nextSibling; else cu.insertBefore(khop, c);
+    if (khop.nodeType !== 1) { if (khop.nodeValue !== m.nodeValue) khop.nodeValue = m.nodeValue; } else if (!khop.isEqualNode(m)) vaDom(khop, m);
+  }
+  while (c) { const n = c.nextSibling; c.remove(); c = n; }
+}
+function ve(o, html) {
+  const t = document.createElement('template'), g = o.cloneNode(false);
+  t.innerHTML = html;
+  g.append(t.content);
+  vaDom(o, g);
+}
 function render() {
   document.title = 'Gia Phả — ' + doc.title;
   $('tenHo').textContent = doc.title;
@@ -521,7 +551,7 @@ function render() {
   document.body.classList.toggle('dang-sua', sua);
   $('nutSua').hidden = sua || !!banCu;
   const x = $('cay').querySelector('.cuon')?.scrollLeft || 0;
-  $('cay').innerHTML = veCay();
+  ve($('cay'), veCay());
   $('cay').querySelector('.cuon').scrollLeft = x;
   renderDates();
 }
@@ -553,8 +583,9 @@ function renderDates() {
     <div class="n-con"><b>${k.l.days === 0 ? 'Hôm nay' : k.l.days === 1 ? 'Ngày mai' : `Còn ${k.l.days} ngày`}</b><div class="n-phu">${['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][k.l.dt.getDay()]}, ${ngay(k.l.dt)}</div></div></li>`;
   const n = manHep.matches ? 1 : 2, dangXemThem = $('ngay').querySelector('details')?.open;
   $('ngay').hidden = false;
-  $('ngay').innerHTML = `<h2>Ngày kỵ, ngày chạp sắp tới</h2><ul>${l.slice(0, n).map(dong).join('')}</ul>
-    ${l.length > n ? `<details${dangXemThem ? ' open' : ''}><summary>Xem thêm ${l.length - n} ngày</summary><ul>${l.slice(n).map(dong).join('')}</ul></details>` : ''}`;
+  ve($('ngay'), `<h2>Ngày kỵ, ngày chạp sắp tới</h2><ul>${l.slice(0, n).map(dong).join('')}</ul>
+    ${l.length > n ? `<details${dangXemThem ? ' open' : ''}><summary>Xem thêm ${l.length - n} ngày</summary><ul>${l.slice(n).map(dong).join('')}</ul></details>` : ''}
+    ${coNhac() ? `<button class="nut" type="button" id="nutNhac">${ICON.chuong}${dangNhac ? 'Đang nhắc trước ngày kỵ ✓' : 'Nhắc tôi trước ngày kỵ'}</button>` : ''}`);
 }
 
 /* ─────────────────── LƯU ─────────────────── */
@@ -1080,30 +1111,68 @@ function openLightbox(src, caption) {
 lightbox.addEventListener('click', () => lightbox.close());
 
 /* ─────────────────── THÊM VÀO MÀN HÌNH CHÍNH ─────────────────── */
-const laIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-const laAndroid = /Android/.test(navigator.userAgent);
-const trongApp = /FBAN|FBAV|FB_IAB|Messenger|Instagram|Zalo/i.test(navigator.userAgent);
-const daCai = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let loiMoi = null;   // hộp cài đặt có sẵn của Chrome, iPhone không có nên phải chỉ từng bước
 const hienNutCai = () => { $('nutCai').hidden = daCai() || !(laIOS || laAndroid || loiMoi); };
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); loiMoi = e; hienNutCai(); });
 addEventListener('appinstalled', () => { $('nutCai').hidden = true; toast('Đã thêm vào màn hình chính ✓'); });
-$('nutCai').addEventListener('click', () => {
-  if (loiMoi) { const m = loiMoi; loiMoi = null; m.prompt(); return hienNutCai(); }
+function huongDanCai(viNhac) {
+  if (loiMoi && !viNhac) { const m = loiMoi; loiMoi = null; m.prompt(); return hienNutCai(); }
   const buoc = trongApp
     ? [['Bấm “Chép link” ở dưới', ''], [`Mở ${laIOS ? 'Safari' : 'Chrome'}, dán link vào rồi mở trang`, ''], ['Bấm lại nút “Thêm vào màn hình chính”', ICON.dt]]
     : laIOS
       ? [['Bấm nút Chia sẻ của trình duyệt. Không thấy thì bấm nút “…” trước', ICON.chiaSe], ['Kéo xuống, chọn “Thêm vào MH chính”', ICON.cong], ['Bấm “Thêm” ở góc trên', '']]
       : [['Bấm nút ba chấm của trình duyệt', ICON.baCham], ['Chọn “Thêm vào màn hình chính” hoặc “Cài đặt ứng dụng”', ICON.cong], ['Bấm “Thêm” hoặc “Cài đặt”', '']];
-  openModal('Thêm vào màn hình chính', trongApp ? 'Link đang mở trong Zalo hoặc Facebook nên cần đổi sang trình duyệt' : 'Lần sau mở gia phả như một ứng dụng', `
+  openModal('Thêm vào màn hình chính', trongApp ? 'Link đang mở trong Zalo hoặc Facebook nên cần đổi sang trình duyệt' : viNhac ? 'iPhone chỉ cho nhắc khi gia phả đã nằm trên màn hình chính. Thêm xong, mở từ icon hoa sen rồi bấm lại nút nhắc' : 'Lần sau mở gia phả như một ứng dụng', `
     <ol class="buoc">${buoc.map(([t, i]) => `<li><span>${t}</span>${i}</li>`).join('')}</ol>
     <div class="btn-row">${trongApp ? '<button class="nut chinh grow" type="button" data-chep>Chép link</button>' : ''}<button class="nut grow" type="button" data-back>Đóng</button></div>`, `<span>${ICON.dt}</span>`);
   on('[data-back]', closeModal);
   on('[data-chep]', async () => {
     try { await navigator.clipboard.writeText(location.href); toast('Đã chép link ✓'); } catch { toast('Không chép được, giữ vào link để chép: ' + location.host); }
   });
-});
+}
+$('nutCai').addEventListener('click', () => huongDanCai());
 hienNutCai();
+// iPhone bỏ qua user-scalable=no nên phải chặn thêm ở đây
+addEventListener('gesturestart', (e) => e.preventDefault());
+
+/* ─────────────────── NHẮC NGÀY KỴ ─────────────────── */
+const KHOA_NHAC = 'BNwv2nsYCwkJC5u2yiI2sbvEaFFI1Wrp3-bpaLDeWypNkdFhmCrLyX1ytY1CwG8EOk0npbTlWor6dpkCM6gFo6g';
+const guiMay = (duong, endpoint) => api(duong, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint }) });
+async function doiNhac() {
+  if (trongApp || !duocNhac) return huongDanCai(true);
+  const nut = $('nutNhac');
+  if (dangNhac && !(await hoi('Tắt nhắc ngày kỵ trên máy này?', 'Tắt nhắc', 'Vẫn nhắc'))) return;
+  nut.disabled = true;
+  try {
+    if (dangNhac) {
+      const s = await (await navigator.serviceWorker.getRegistration('/'))?.pushManager.getSubscription();
+      if (s) { await guiMay('/api/nhac/tat', s.endpoint); await s.unsubscribe(); }
+      dangNhac = false;
+      toast('Đã tắt nhắc trên máy này');
+    } else {
+      if (await Notification.requestPermission() !== 'granted') throw new Error('Máy đang chặn thông báo. Vào Cài đặt, cho phép thông báo của gia phả rồi bấm lại nhé.');
+      await navigator.serviceWorker.register('/sw-giapha.js');
+      const dk = await navigator.serviceWorker.ready;
+      const s = await dk.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: KHOA_NHAC });
+      try { await guiMay('/api/nhac', s.endpoint); } catch (e) { await s.unsubscribe(); throw e; }
+      dangNhac = true;
+      dk.showNotification('Đã bật nhắc ngày kỵ', { body: 'Gia phả sẽ nhắc lúc 7 giờ sáng, trước 3 ngày và trước 1 ngày.', icon: '/icons/giapha/sen-192.png', tag: 'giapha-nhac' });
+      toast('Đã bật ✓ Nhắc trước 3 ngày và trước 1 ngày');
+    }
+  } catch (e) { toast(/[À-ỹ]/.test(e.message) ? e.message : 'Máy này chưa bật được nhắc, thử lại sau nhé'); } finally { nut.disabled = false; renderDates(); }
+}
+$('ngay').addEventListener('click', (e) => { if (e.target.closest('#nutNhac')) doiNhac(); });
+// Mở lại trang: xem máy này còn đang bật nhắc không, và báo lại máy chủ phòng khi địa chỉ nhận đã đổi
+async function xemNhac() {
+  if (!duocNhac || !version) return;
+  try {
+    const s = await (await navigator.serviceWorker.getRegistration('/'))?.pushManager.getSubscription();
+    if (!s || Notification.permission !== 'granted') return;
+    await guiMay('/api/nhac', s.endpoint);
+    dangNhac = true;
+    renderDates();
+  } catch {}
+}
 
 /* ─────────────────── TỰ LẤY PHẦN NGƯỜI KHÁC VỪA SỬA ─────────────────── */
 let dangXem = false;
@@ -1136,6 +1205,9 @@ async function layMoi() {
     } catch { $('notice').textContent = 'Không tải được gia phả. Kiểm tra mạng rồi tải lại trang nhé.'; }
     $('notice').classList.add('show');
   }
+  xemNhac();
+  // Tải sẵn ảnh nhỏ để lúc mở một nhà là thấy ngay
+  setTimeout(() => { for (const p of doc?.people || []) if (p.photo) new Image().src = anhNho(p); }, 1500);
   setInterval(layMoi, 30000);
   document.addEventListener('visibilitychange', layMoi);
   modal.addEventListener('close', layMoi);
