@@ -481,7 +481,7 @@ const anhNho = (p) => photoUrl(p).replace(/^images\/giapha\/([^/]+)\.\w+$/, 'ima
 // Hai vợ chồng dùng chung một tấm ảnh thì chỉ hiện một lần
 const chungAnh = (l) => l.filter((p, i) => !p.photo || l.findIndex((q) => q.photo === p.photo) === i);
 const anh = (l) => `<span class="anh">${chungAnh(l).map((p) => p.photo ? `<img loading="lazy" src="${esc(anhNho(p))}" alt="">` : `<i>${ICON.nguoi}</i>`).join('')}</span>`;
-const tenNut = (p, l) => `<span class="ten">${esc(p.name)}${p.alias ? `<span>(${esc(p.alias)})</span>` : ''}${p.badge ? `<span class="hieu">${esc(p.badge)}</span>` : ''}${l.slice(1).map((s) => `<span>${s.gender === 'f' ? 'Vợ' : 'Chồng'}: ${esc(s.name)}</span>`).join('')}</span>`;
+const tenNut = (p, l) => `<span class="ten">${esc(p.name)}${p.alias ? `<span>(${esc(p.alias)})</span>` : ''}${p.badge ? `<span class="hieu">${esc(p.badge)}</span>` : ''}${l.slice(1).map((s) => `<span>${s.gender === 'f' ? 'Vợ' : 'Chồng'}: ${esc(fullName(s))}</span>`).join('')}</span>`;
 function nguoi(p) {
   const l = [p, ...T.spouses(p.id)];
   return `<button class="nguoi" type="button" data-id="${p.id}">${anh(l)}${tenNut(p, l)}<span class="but">${ICON.but}</span></button>`;
@@ -735,10 +735,10 @@ function showPerson(id) {
   const chaMe = cha ? [cha, ...T.spouses(cha.id)].map((x) => `<b>${esc(x.name)}</b>`).join(' và ') : '';
   const coAnh = chungAnh([p, ...vc]).filter((x) => x.photo);
   const biaAnh = coAnh.map((x) => `<button type="button" data-anh="${x.id}" aria-label="Xem ảnh lớn của ${esc(x.name)}"><img src="${esc(anhNho(x))}" alt=""></button>`).join('') || `<span>${ICON.nguoi}</span>`;
-  openModal(p.name, vc.length ? (p.gender === 'm' ? 'Vợ: ' : 'Chồng: ') + vc.map((s) => s.name).join(', ') : '', `
+  openModal(fullName(p), vc.length ? (p.gender === 'm' ? 'Vợ: ' : 'Chồng: ') + vc.map(fullName).join(', ') : '', `
     <div class="giua"><p><span class="doi-the">${cha ? vaiVe(p) + (VAI[doiThu(p)] ? ` · ${VAI[doiThu(p)]} của cụ tổ` : '') : 'Cụ tổ dòng họ'}</span></p>${cha ? `<p>${childWord(p).replace('c', 'C')} của ${chaMe}</p>` : ''}</div>
     ${[p, ...vc].map((x) => personLine(x, coAnh.length > 1)).join('')}
-${kids.length ? `<h4>${kids.length} người con</h4>${xepDuoc ? '<p class="goi-y">Giữ nút ba gạch rồi kéo để xếp thứ tự, anh chị ở trên.</p>' : ''}<ul class="info-list xep" id="dsCon">${kids.map((k, i) => `<li data-con-id="${k.id}">${xepDuoc ? `<button class="tay" type="button" aria-label="Đổi chỗ ${esc(k.name)}, dùng phím mũi tên lên xuống">${ICON.tay}</button>` : ''}<button class="go" type="button" data-go="${k.id}"><i>${i + 1}</i>${hinh(k)}<span class="ai">${esc(k.name)}</span>${ICON.xuong}</button></li>`).join('')}</ul>
+${kids.length ? `<h4>${kids.length} người con</h4>${xepDuoc ? '<p class="goi-y">Giữ nút ba gạch rồi kéo để xếp thứ tự, anh chị ở trên.</p>' : ''}<ul class="info-list xep" id="dsCon">${kids.map((k, i) => `<li data-con-id="${k.id}">${xepDuoc ? `<button class="tay" type="button" aria-label="Đổi chỗ ${esc(k.name)}, dùng phím mũi tên lên xuống">${ICON.tay}</button>` : ''}<button class="go" type="button" data-go="${k.id}"><i>${i + 1}</i>${hinh(k)}<span class="ai">${esc(k.name)}${k.alias ? `<small>${esc(k.alias)}</small>` : ''}</span>${ICON.xuong}</button></li>`).join('')}</ul>
       <div class="f-err" id="xepLoi" role="alert"></div><div class="btn-row" id="xepNut" hidden><button class="nut chinh grow" type="button" id="xepLuu">Lưu thứ tự</button><button class="nut" type="button" id="xepHuy">Huỷ</button></div>` : '<p class="goi-y" style="margin-top:16px">Chưa có thông tin về con cái</p>'}
     ${!version || banCu ? '' : `<div class="btn-row"><button class="nut grow" type="button" data-con>+ Thêm con</button><button class="nut grow" type="button" data-vc>+ Thêm ${p.gender === 'm' ? 'vợ' : 'chồng'}</button></div>`}`, biaAnh, true);
   if (xepDuoc) keoTha(p);
@@ -822,7 +822,7 @@ function keoTha(p) {
 }
 
 /* ─────────────────── FORM THÊM / SỬA NGƯỜI ─────────────────── */
-const TRUONG = { name: 'họ tên', alias: 'tên gọi khác', gender: 'nam/nữ', birth: 'ngày sinh', death: 'ngày mất', badge: 'danh hiệu', note: 'ghi chú' };
+const TRUONG = { name: 'họ tên', alias: 'tên ở nhà', gender: 'nam/nữ', birth: 'ngày sinh', death: 'ngày mất', badge: 'danh hiệu', note: 'ghi chú' };
 function formPerson(o) {
   if (!version) return toast('Chưa nối được máy chủ nên chưa sửa được');
   const cu = o.id ? T.get(o.id) : null;
@@ -840,7 +840,7 @@ function formPerson(o) {
       <button class="nut" type="button" id="fBoAnh">Bỏ ảnh</button>
       <input type="file" accept="image/*" id="fFile" hidden></div>
     ${fText('name', 'Họ và tên (bắt buộc)', p.name, 'maxlength="80"')}
-    ${fText('alias', 'Tên gọi khác', p.alias, 'maxlength="60"')}
+    ${fText('alias', 'Tên thường gọi ở nhà', p.alias, 'maxlength="60" placeholder="Ví dụ: Tí"')}
     ${fSelect('gender', 'Nam hay nữ', [...(p.gender ? [] : [['', 'Chọn']]), ['m', 'Nam'], ['f', 'Nữ']], p.gender)}
     <div class="f2">${fText('birth', 'Ngày sinh', p.birth, 'maxlength="40" placeholder="Ví dụ: 1990"')}
     ${fText('death', 'Ngày mất', p.death, 'maxlength="40" placeholder="Nếu đã mất"')}</div>
